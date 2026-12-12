@@ -218,9 +218,19 @@ def test_total_score_att_outside_range_raises(args, bad):
     rejects("att", args, bad)
 
 
+@pytest.mark.xfail(strict=True, reason="Нуугдсан алдаа: total_score нь lab > 40 (жишээ нь 41.0) утгыг ValueError-гүй хүлээн авдаг")
+@example(args={"att": 0, "lab": 0, "quiz1": 0, "quiz2": 0, "exam": 0}, bad=41.0)
 @settings(max_examples=1000)
 @given(args=valid_args(), bad=outside("lab"))
 def test_total_score_lab_outside_range_raises(args, bad):
+    rejects("lab", args, bad)
+
+
+# Төрөл: алдааны гэрээ — lab-ийн ДООД тал (алдаа зөвхөн дээд талд байгаа тул ногоон хэвээр)
+@settings(max_examples=1000)
+@given(args=valid_args(),
+       bad=st.floats(min_value=-1000, max_value=0, exclude_max=True, allow_nan=False))
+def test_total_score_lab_below_range_raises(args, bad):
     rejects("lab", args, bad)
 
 
