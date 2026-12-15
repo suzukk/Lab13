@@ -99,3 +99,112 @@ def test_9():
 **Үгүй.** Pynguin-ий assertion-ууд кодын одоогийн зан төлөвийг тэмдэглэдэг тул код "буруу" гэж хэлж чадахгүй. Бүх тестийг спецификацитай тулгаж үзэхэд спецификацийг зөрчсөн зан төлөвийг "зөв" гэж assert хийсэн тест олдсонгүй: жишээ нь `letter_grade(60) == "D"`, `gpa(b"G") == 2.0` (71 нь "C"), `scholarship(3.8, 3.4, False) == 50`, `total_score(2.0, 2.0, 2.0, 2.0, 2.0) == 10.0` бүгд спецификацитай нийцнэ. Иймээс README-д иш татах алдаатай assertion байхгүй. Харин хүчингүй оролтыг шалгасан тестүүд мужаас хол утга ашигласан тул заагийн ойролцоох утгуудыг огт шалгаагүй.
 
 **Хамралт өндөр гарсан нь юу гэсэн үг вэ?** Line 94.9%, Branch 93.3% хамралт нь кодын ихэнх хэсэг тестийн үед ажилласан гэсэн үг боловч үр дүн нь спецификацитай тулгагдсан гэсэн баталгаа биш. Pynguin хамралтыг нэмэгдүүлэхээр хайж, гарсан утгыг assertion болгон хадгалдаг тул буруу босготой нөхцөл бүрэн хамрагдсан байсан ч алдаа тестэд илрэхгүй өнгөрч болно. Иймээс хамралт нь тестийн чанарын шууд хэмжүүр биш, зөвхөн тестээр хүрээгүй кодыг заадаг үзүүлэлт юм.
+
+## 4. Хэсэг B — Hypothesis: шинж чанарт суурилсан тест
+
+Hypothesis нь оролтын утгыг автоматаар олноор үүсгэж, «бүх хүчинтэй оролтод ийм шинж үнэн байх ёстой» гэсэн шинж чанарыг шалгадаг. Шинж чанар унавал хамгийн жижиг сөрөг жишээ болтол хумьж (shrinking) харуулдаг. Шинж чанаруудыг спецификацаас (`calc.py`-ийн толгойн тайлбар) гаргаж `tests_hypothesis/test_properties.py` файлд бичсэн.
+
+### 4.1 Шинж чанарууд
+
+Нийт 21 шинж чанарыг 6 өөр төрлөөр бичсэн (доорх хүснэгтийг тестийн файлаас автоматаар гаргасан). `total_score`-ын оролтыг спецификацийн мужаас өргөн авч үүсгэсэн: талбар бүрд НЭГ талбарыг мужаас гадуур (доод болон дээд талд, хязгаараас 1000 хүртэл), бусад дөрвийг нь өөрийн хүчинтэй мужид үүсгэн `ValueError` өгөх ёстой гэсэн алдааны гэрээг шалгасан. `letter_grade` ба `scholarship`-ийн заагийн утгуудыг (90, 80, 70, 60, 59.99, 3.8/15, 3.4/12 гэх мэт) `@example`-ээр тогтмол шалгасан.
+
+| Функц | Шинж чанар | Төрөл |
+|---|---|---|
+| `letter_grade` | `test_letter_grade_in_valid_set` | гаралтын олонлог |
+| `letter_grade` | `test_letter_grade_matches_spec_bands` | спецификацийн хүснэгт (oracle) |
+| `letter_grade` | `test_letter_grade_out_of_range_raises` | алдааны гэрээ |
+| `letter_grade` | `test_letter_grade_is_monotone` | монотон |
+| `gpa` | `test_gpa_between_0_and_4` | муж / инвариант |
+| `gpa` | `test_gpa_is_mean_of_grade_points` | спецификацийн хүснэгт (oracle) |
+| `gpa` | `test_gpa_ignores_order_and_duplication` | метаморф |
+| `gpa` | `test_gpa_empty_list_raises` | алдааны гэрээ |
+| `scholarship` | `test_scholarship_matches_spec_table` | спецификацийн хүснэгт (oracle) |
+| `scholarship` | `test_scholarship_violation_is_always_zero` | муж / инвариант |
+| `scholarship` | `test_scholarship_never_drops_when_gpa_rises` | монотон |
+| `scholarship` | `test_scholarship_invalid_input_raises` | алдааны гэрээ |
+| `total_score` | `test_total_score_stays_within_0_100` | муж / инвариант |
+| `total_score` | `test_total_score_is_sum_of_parts` | спецификацийн хүснэгт (oracle) |
+| `total_score` | `test_total_score_quiz_order_does_not_matter` | метаморф |
+| `total_score` | `test_total_score_att_outside_range_raises` | алдааны гэрээ |
+| `total_score` | `test_total_score_lab_outside_range_raises` | алдааны гэрээ |
+| `total_score` | `test_total_score_lab_below_range_raises` | алдааны гэрээ |
+| `total_score` | `test_total_score_quiz1_outside_range_raises` | алдааны гэрээ |
+| `total_score` | `test_total_score_quiz2_outside_range_raises` | алдааны гэрээ |
+| `total_score` | `test_total_score_exam_outside_range_raises` | алдааны гэрээ |
+
+### 4.2 Анхны ажиллуулалт: Hypothesis нуугдсан алдааг олсон
+
+~~~bash
+pytest tests_hypothesis 2>&1 | tee results/hypothesis-bug.txt
+~~~
+
+`results/hypothesis-bug.txt`-ийн гол хэсэг:
+
+~~~text
+E       Failed: DID NOT RAISE <class 'ValueError'>
+E       Failing test case: test_total_score_lab_outside_range_raises(
+E           args={'att': 0,
+E               'lab': 0,
+E               'quiz1': 0,
+E               'quiz2': 0,
+E               'exam': 0},  # or any other generated value
+E           bad=41.0,
+E       )
+FAILED tests_hypothesis/test_properties.py::test_total_score_lab_outside_range_raises
+========================= 1 failed, 19 passed in 9.71s =========================
+~~~
+
+**Хариулт: тийм, Hypothesis нуугдсан алдааг олсон.** Спецификацийн дагуу `total_score`-ын `lab` талбар 0–40 мужид байх ёстой бөгөөд мужаас гадуур утгад `ValueError` гарах ёстой. Hypothesis `test_total_score_lab_outside_range_raises` шинж чанарыг унагаж, сөрөг жишээг `lab=41.0`, бусад дөрвөн талбар `0` хүртэл хумьсан. `args` дахь `# or any other generated value` тайлбар нь бусад талбарын утга алдаанд нөлөөгүйг заана. Сөрөг жишээг гараар давтан шалгасан:
+
+~~~text
+$ python3 -c "import calc; print(calc.total_score(att=0, lab=41.0, quiz1=0, quiz2=0, exam=0))"
+41.0
+~~~
+
+41.0 нь 40-өөс их тул `ValueError` гарах ёстой байтал функц алдаа өгөлгүй 41.0 буцаасан. Иймд `lab`-ийн дээд хязгаарын шалгалт спецификацаас сул байна: энэ бол нуугдсан алдаа. Хумилт нь хамгийн энгийн хэлбэрийг л өгдөг тул кодын бодит хязгаар 41.0-оос өндөр байж болно; бид зөвхөн 41.0 хүлээн авагдаж байгааг баталсан.
+
+Буцаах утга 0–100 хооронд байх шинж чанар ганцаараа энэ алдааг олохгүй байсан, учир нь буцсан `41.0` нь өөрөө 0–100 мужид байна. Алдааг «НЭГ талбар мужаас гадуур, бусад нь хүчинтэй үед `ValueError` гарах ёстой» гэсэн алдааны гэрээ илрүүлсэн. Харин Part A-д Pynguin `lab`-ийн дээд талын мужаас гадуурх утгаас зөвхөн `1561`-ийг (хязгаараас маш хол) туршсан тул хязгаарын ойролцоох алдааг олоогүй.
+
+### 4.3 Алдааг тогтоосон: @example ба xfail(strict=True)
+
+Hypothesis-ийн олсон жишээ зөвхөн `.hypothesis/` хавтсанд (gitignore-д) хадгалагддаг тул багшийн clone дээр санамсаргүй үүсгэлт үүнийг дахин олохгүй байж болно. Иймд сөрөг жишээг `@example`-ээр тогтоож, тестийг `@pytest.mark.xfail(strict=True, ...)`-ээр тэмдэглэсэн. `strict=True` тул алдаа засагдвал (XPASS) тест улаан болно. `calc.py`-г засаагүй.
+
+~~~python
+@pytest.mark.xfail(strict=True, reason="Нуугдсан алдаа: total_score нь lab > 40 (жишээ нь 41.0) утгыг ValueError-гүй хүлээн авдаг")
+@example(args={"att": 0, "lab": 0, "quiz1": 0, "quiz2": 0, "exam": 0}, bad=41.0)
+@settings(max_examples=1000)
+@given(args=valid_args(), bad=outside("lab"))
+def test_total_score_lab_outside_range_raises(args, bad):
+    rejects("lab", args, bad)
+~~~
+
+`lab`-ийн ДООД талын шалгалтыг (`test_total_score_lab_below_range_raises`) тусад нь ногоон тест болгон нэмсэн: алдаа зөвхөн дээд талд байгаа тул дээрх шинж чанарыг xfail болгосноор доод талын шалгалт хамгаалалтгүй үлдэхгүй.
+
+### 4.4 Хамралт ба эцсийн үр дүн
+
+~~~bash
+pytest tests_hypothesis --cov=calc --cov-branch --cov-report=term-missing \
+       --cov-report=json:results/cov-hypothesis.json 2>&1 | tee results/pytest-hypothesis.txt
+python covpct.py results/cov-hypothesis.json
+~~~
+
+~~~text
+collected 21 items
+Name      Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------
+calc.py      39      0     30      0   100%
+-----------------------------------------------------
+TOTAL        39      0     30      0   100%
+======================== 20 passed, 1 xfailed in 9.13s =========================
+results/cov-hypothesis.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%
+~~~
+
+| Үзүүлэлт | Утга |
+|---|---|
+| Нийт тест | 21 |
+| Амжилттай (passed) | 20 |
+| xfailed | 1 |
+| Line coverage | 39/39 = 100.0% |
+| Branch coverage | 30/30 = 100.0% |
+
+Hypothesis-ийн хамралт Pynguin-ийнхээс (Line 94.9%, Branch 93.3%) өндөр: Pynguin-ий хамарч чадаагүй 51, 53-р мөрийг Hypothesis хамарсан (`Missing` багана хоосон). Гэхдээ алдааг олсон нь хамралт биш, спецификацаас гаргасан шинж чанар юм. Мөн ногоон шинж чанарууд «алдаа байхгүй» гэсэн баталгаа биш: тэдгээр нь зөвхөн үүсгэсэн жишээнүүдэд сөрөг жишээ олдоогүй гэсэн үг.
