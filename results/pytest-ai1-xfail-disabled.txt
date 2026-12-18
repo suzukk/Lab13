@@ -1,0 +1,85 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- /home/heloise/Lab14-clone-check/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/heloise/Lab13
+configfile: pyproject.toml
+collecting ... collected 42 items
+
+tests_ai1/test_calc.py::test_letter_grade_boundaries[0-F] PASSED         [  2%]
+tests_ai1/test_calc.py::test_letter_grade_boundaries[59-F] PASSED        [  4%]
+tests_ai1/test_calc.py::test_letter_grade_boundaries[60-D] PASSED        [  7%]
+tests_ai1/test_calc.py::test_letter_grade_boundaries[69-D] PASSED        [  9%]
+tests_ai1/test_calc.py::test_letter_grade_boundaries[70-C] PASSED        [ 11%]
+tests_ai1/test_calc.py::test_letter_grade_boundaries[79-C] PASSED        [ 14%]
+tests_ai1/test_calc.py::test_letter_grade_boundaries[80-B] PASSED        [ 16%]
+tests_ai1/test_calc.py::test_letter_grade_boundaries[89-B] PASSED        [ 19%]
+tests_ai1/test_calc.py::test_letter_grade_boundaries[90-A] PASSED        [ 21%]
+tests_ai1/test_calc.py::test_letter_grade_boundaries[100-A] PASSED       [ 23%]
+tests_ai1/test_calc.py::test_letter_grade_invalid[-1] PASSED             [ 26%]
+tests_ai1/test_calc.py::test_letter_grade_invalid[101] PASSED            [ 28%]
+tests_ai1/test_calc.py::test_gpa_average PASSED                          [ 30%]
+tests_ai1/test_calc.py::test_gpa_single PASSED                           [ 33%]
+tests_ai1/test_calc.py::test_gpa_empty PASSED                            [ 35%]
+tests_ai1/test_calc.py::test_scholarship[3.8-15-False-100] PASSED        [ 38%]
+tests_ai1/test_calc.py::test_scholarship[3.4-12-False-70] PASSED         [ 40%]
+tests_ai1/test_calc.py::test_scholarship[3.0-10-False-50] PASSED         [ 42%]
+tests_ai1/test_calc.py::test_scholarship[2.9-10-False-0] PASSED          [ 45%]
+tests_ai1/test_calc.py::test_scholarship[4.0-20-True-0] PASSED           [ 47%]
+tests_ai1/test_calc.py::test_scholarship_invalid[-1-10] PASSED           [ 50%]
+tests_ai1/test_calc.py::test_scholarship_invalid[5-10] PASSED            [ 52%]
+tests_ai1/test_calc.py::test_scholarship_invalid[3--1] PASSED            [ 54%]
+tests_ai1/test_calc.py::test_total_score_maximum PASSED                  [ 57%]
+tests_ai1/test_calc.py::test_total_score_minimum PASSED                  [ 59%]
+tests_ai1/test_calc.py::test_total_score_invalid[-1-20-5-5-20] PASSED    [ 61%]
+tests_ai1/test_calc.py::test_total_score_invalid[11-20-5-5-20] PASSED    [ 64%]
+tests_ai1/test_calc.py::test_total_score_invalid[5--1-5-5-20] PASSED     [ 66%]
+tests_ai1/test_calc.py::test_total_score_invalid[5-20--1-5-20] PASSED    [ 69%]
+tests_ai1/test_calc.py::test_total_score_invalid[5-20-5-11-20] PASSED    [ 71%]
+tests_ai1/test_calc.py::test_total_score_invalid[5-20-5-5-31] PASSED     [ 73%]
+tests_ai1/test_calc.py::test_total_score_lab_above_limit[41] FAILED      [ 76%]
+tests_ai1/test_calc.py::test_total_score_lab_above_limit[50] FAILED      [ 78%]
+tests_ai1/test_calc.py::test_scholarship_threshold_edges[3.8-14-70] PASSED [ 80%]
+tests_ai1/test_calc.py::test_scholarship_threshold_edges[3.79-15-70] PASSED [ 83%]
+tests_ai1/test_calc.py::test_scholarship_threshold_edges[3.4-11-50] PASSED [ 85%]
+tests_ai1/test_calc.py::test_scholarship_threshold_edges[3.39-12-50] PASSED [ 88%]
+tests_ai1/test_calc.py::test_scholarship_threshold_edges[2.99-20-0] PASSED [ 90%]
+tests_ai1/test_calc.py::test_total_score_component_boundaries[10-40-0-0-0] PASSED [ 92%]
+tests_ai1/test_calc.py::test_total_score_component_boundaries[0-40-10-10-30] PASSED [ 95%]
+tests_ai1/test_calc.py::test_total_score_component_boundaries[10-0-10-10-30] PASSED [ 97%]
+tests_ai1/test_calc.py::test_total_score_component_boundaries[10-40-10-10-0] PASSED [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_total_score_lab_above_limit[41] _____________________
+
+lab = 41
+
+    @pytest.mark.parametrize("lab", [41, 50])
+    @pytest.mark.xfail(
+        strict=True,
+        reason="Hidden bug: lab score above 40 is incorrectly accepted"
+    )
+    def test_total_score_lab_above_limit(lab):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests_ai1/test_calc.py:93: Failed
+_____________________ test_total_score_lab_above_limit[50] _____________________
+
+lab = 50
+
+    @pytest.mark.parametrize("lab", [41, 50])
+    @pytest.mark.xfail(
+        strict=True,
+        reason="Hidden bug: lab score above 40 is incorrectly accepted"
+    )
+    def test_total_score_lab_above_limit(lab):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests_ai1/test_calc.py:93: Failed
+=========================== short test summary info ============================
+FAILED tests_ai1/test_calc.py::test_total_score_lab_above_limit[41] - Failed:...
+FAILED tests_ai1/test_calc.py::test_total_score_lab_above_limit[50] - Failed:...
+========================= 2 failed, 40 passed in 0.10s =========================
